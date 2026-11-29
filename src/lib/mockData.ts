@@ -261,8 +261,8 @@ export const INITIAL_MATCHES: Match[] = [
   {
     id: 'match-3',
     stage: 'LEAGUE',
-    teamAId: 'team-leofans-fanatics',
-    teamBId: 'team-amsteel-inferno',
+    teamAId: 'team-truflo-strikers',
+    teamBId: 'team-leofans-fanatics',
     date: '2026-11-29',
     time: '10:00 - 11:00 AM',
     boxVenue: 'BCU Basecamp - Turf 1',
@@ -270,8 +270,8 @@ export const INITIAL_MATCHES: Match[] = [
     status: 'UPCOMING',
     currentInningsIndex: 0,
     innings: [
-      createInitialInnings('team-leofans-fanatics', 'team-amsteel-inferno', INITIAL_TEAMS),
-      createInitialInnings('team-amsteel-inferno', 'team-leofans-fanatics', INITIAL_TEAMS),
+      createInitialInnings('team-truflo-strikers', 'team-leofans-fanatics', INITIAL_TEAMS),
+      createInitialInnings('team-leofans-fanatics', 'team-truflo-strikers', INITIAL_TEAMS),
     ],
     notes: 'Match 3 • Turf 1 (10:00 - 11:00 AM)',
   },
@@ -297,8 +297,8 @@ export const INITIAL_MATCHES: Match[] = [
   {
     id: 'match-5',
     stage: 'LEAGUE',
-    teamAId: 'team-kraftech-titans',
-    teamBId: 'team-truflo-strikers',
+    teamAId: 'team-amsteel-inferno',
+    teamBId: 'team-party-hunterz-warriors',
     date: '2026-11-29',
     time: '11:00 AM - 12:00 PM',
     boxVenue: 'BCU Basecamp - Turf 1',
@@ -306,8 +306,8 @@ export const INITIAL_MATCHES: Match[] = [
     status: 'UPCOMING',
     currentInningsIndex: 0,
     innings: [
-      createInitialInnings('team-kraftech-titans', 'team-truflo-strikers', INITIAL_TEAMS),
-      createInitialInnings('team-truflo-strikers', 'team-kraftech-titans', INITIAL_TEAMS),
+      createInitialInnings('team-amsteel-inferno', 'team-party-hunterz-warriors', INITIAL_TEAMS),
+      createInitialInnings('team-party-hunterz-warriors', 'team-amsteel-inferno', INITIAL_TEAMS),
     ],
     notes: 'Match 5 • Turf 1 (11:00 AM - 12:00 PM)',
   },
@@ -334,7 +334,7 @@ export const INITIAL_MATCHES: Match[] = [
     id: 'match-7',
     stage: 'LEAGUE',
     teamAId: 'team-amsteel-inferno',
-    teamBId: 'team-party-hunterz-warriors',
+    teamBId: 'team-kraftech-titans',
     date: '2026-11-29',
     time: '12:00 - 01:00 PM',
     boxVenue: 'BCU Basecamp - Turf 1',
@@ -342,8 +342,8 @@ export const INITIAL_MATCHES: Match[] = [
     status: 'UPCOMING',
     currentInningsIndex: 0,
     innings: [
-      createInitialInnings('team-amsteel-inferno', 'team-party-hunterz-warriors', INITIAL_TEAMS),
-      createInitialInnings('team-party-hunterz-warriors', 'team-amsteel-inferno', INITIAL_TEAMS),
+      createInitialInnings('team-amsteel-inferno', 'team-kraftech-titans', INITIAL_TEAMS),
+      createInitialInnings('team-kraftech-titans', 'team-amsteel-inferno', INITIAL_TEAMS),
     ],
     notes: 'Match 7 • Turf 1 (12:00 - 01:00 PM)',
   },
@@ -385,12 +385,12 @@ export const INITIAL_MATCHES: Match[] = [
   },
 
   // Playoff: Top 4 Advance to Semifinals (02:30 PM - 03:45 PM)
-  // Semi-Final 1: Rank 1 vs Rank 4 (Turf 1)
+  // Semi-Final 1: Kraftech Titans vs Truflo Strikers (Turf 1)
   {
     id: 'match-semi-1',
     stage: 'SEMI_FINAL',
-    teamAId: 'team-truflo-strikers',
-    teamBId: 'team-leofans-fanatics',
+    teamAId: 'team-kraftech-titans',
+    teamBId: 'team-truflo-strikers',
     date: '2026-11-29',
     time: '02:30 - 03:45 PM',
     boxVenue: 'BCU Basecamp - Turf 1',
@@ -398,18 +398,18 @@ export const INITIAL_MATCHES: Match[] = [
     status: 'UPCOMING',
     currentInningsIndex: 0,
     innings: [
-      createInitialInnings('team-truflo-strikers', 'team-leofans-fanatics', INITIAL_TEAMS),
-      createInitialInnings('team-leofans-fanatics', 'team-truflo-strikers', INITIAL_TEAMS),
+      createInitialInnings('team-kraftech-titans', 'team-truflo-strikers', INITIAL_TEAMS),
+      createInitialInnings('team-truflo-strikers', 'team-kraftech-titans', INITIAL_TEAMS),
     ],
-    notes: 'Semi-Final 1: Rank 1 vs Rank 4 (Turf 1 • 02:30 PM)',
+    notes: 'Semi-Final 1 • Turf 1 (02:30 - 03:45 PM)',
   },
 
-  // Semi-Final 2: Rank 2 vs Rank 3 (Turf 2)
+  // Semi-Final 2: Leo Fanatics vs Amsteel Inferno (Turf 2)
   {
     id: 'match-semi-2',
     stage: 'SEMI_FINAL',
-    teamAId: 'team-amsteel-inferno',
-    teamBId: 'team-kraftech-titans',
+    teamAId: 'team-leofans-fanatics',
+    teamBId: 'team-amsteel-inferno',
     date: '2026-11-29',
     time: '02:30 - 03:45 PM',
     boxVenue: 'BCU Basecamp - Turf 2',
@@ -417,10 +417,10 @@ export const INITIAL_MATCHES: Match[] = [
     status: 'UPCOMING',
     currentInningsIndex: 0,
     innings: [
-      createInitialInnings('team-amsteel-inferno', 'team-kraftech-titans', INITIAL_TEAMS),
-      createInitialInnings('team-kraftech-titans', 'team-amsteel-inferno', INITIAL_TEAMS),
+      createInitialInnings('team-leofans-fanatics', 'team-amsteel-inferno', INITIAL_TEAMS),
+      createInitialInnings('team-amsteel-inferno', 'team-leofans-fanatics', INITIAL_TEAMS),
     ],
-    notes: 'Semi-Final 2: Rank 2 vs Rank 3 (Turf 2 • 02:30 PM)',
+    notes: 'Semi-Final 2 • Turf 2 (02:30 - 03:45 PM)',
   },
 
   // Grand Final: Winner SF1 vs Winner SF2 (04:00 PM - 05:00 PM, Turf 1)
@@ -460,14 +460,14 @@ export const TOURNAMENT_EVENT_SCHEDULE: EventScheduleItem[] = [
   { time: '08:50 - 08:55 AM', program: 'Tournament Format & Scoring Briefing', details: 'Explanation of 9 league matches, power overs, live web app QR code & qualification criteria', category: 'ceremony' },
   { time: '08:55 - 09:00 AM', program: 'Introduction of Officials & Opening Match Announcement', details: 'Umpires, Scorers & Match Officials introduced; Captains report for toss', category: 'ceremony' },
   { time: '09:00 - 10:00 AM', program: '🏏 Match 1 & Match 2 (Simultaneous)', details: 'Turf 1: Truflo Strikers vs Amsteel Inferno | Turf 2: Kraftech Titans vs Mavericks Royals', category: 'cricket', highlight: true },
-  { time: '10:00 - 11:00 AM', program: '🏏 Match 3 & Match 4 (Simultaneous)', details: 'Turf 1: Leo Fanatics vs Amsteel Inferno | Turf 2: Kraftech Titans vs Party Hunterz', category: 'cricket', highlight: true },
-  { time: '11:00 AM - 12:00 PM', program: '🏏 Match 5 & Match 6 (Simultaneous)', details: 'Turf 1: Kraftech Titans vs Truflo Strikers | Turf 2: Mavericks Royals vs Leo Fanatics', category: 'cricket', highlight: true },
-  { time: '12:00 - 01:00 PM', program: '🏏 Match 7 & Match 8 (Simultaneous)', details: 'Turf 1: Amsteel Inferno vs Party Hunterz | Turf 2: Truflo Strikers vs Mavericks Royals', category: 'cricket', highlight: true },
+  { time: '10:00 - 11:00 AM', program: '🏏 Match 3 & Match 4 (Simultaneous)', details: 'Turf 1: Truflo Strikers vs Leo Fanatics | Turf 2: Kraftech Titans vs Party Hunterz', category: 'cricket', highlight: true },
+  { time: '11:00 AM - 12:00 PM', program: '🏏 Match 5 & Match 6 (Simultaneous)', details: 'Turf 1: Amsteel Inferno vs Party Hunterz | Turf 2: Mavericks Royals vs Leo Fanatics', category: 'cricket', highlight: true },
+  { time: '12:00 - 01:00 PM', program: '🏏 Match 7 & Match 8 (Simultaneous)', details: 'Turf 1: Amsteel Inferno vs Kraftech Titans | Turf 2: Truflo Strikers vs Mavericks Royals', category: 'cricket', highlight: true },
   { time: '01:00 - 02:00 PM', program: '🏏 Match 9 & Rolling Lunch Window', details: 'Turf 1: Party Hunterz vs Leo Fanatics (Turf 2: Break) | Rolling Lunch served for players & guests', category: 'food', highlight: true },
   { time: 'Throughout Morning', program: '🎲 Board Games Zone', details: 'Fun board games lounge for senior citizens, kids & non-playing members', category: 'activity' },
   { time: 'Morning Slot', program: '🎟️ Special Tambola Event', details: 'Interactive community Tambola with exciting prizes for winners', category: 'activity' },
   { time: '02:00 - 02:30 PM', program: 'League Results & Semi-Final Confirmation', details: 'Committee & Scorers confirm final standings, NRR and Semi-Final line-ups', category: 'ceremony' },
-  { time: '02:30 - 03:45 PM', program: '🏏 Semi-Finals (Top 4 Knockout)', details: 'Turf 1: SF1 (Rank 1 vs Rank 4) | Turf 2: SF2 (Rank 2 vs Rank 3) (9 Overs)', category: 'cricket', highlight: true },
+  { time: '02:30 - 03:45 PM', program: '🏏 Semi-Finals (Top 4 Knockout)', details: 'Turf 1: Semi-Final 1 (Kraftech Titans vs Truflo Strikers) | Turf 2: Semi-Final 2 (Leo Fanatics vs Amsteel Inferno) (9 Overs)', category: 'cricket', highlight: true },
   { time: '03:30 - 04:15 PM', program: '☕ High Tea & Finalists Break', details: 'High Tea refreshment break and preparations for the Grand Final', category: 'food' },
   { time: '03:55 PM', program: 'Finalists Captains Photo & Toss', details: 'Captains of both finalists meet on Turf 1 for photoshoot & toss', category: 'ceremony' },
   { time: '04:00 - 05:00 PM', program: '🏆 GRAND FINAL', details: 'Championship Match: Winner SF1 vs Winner SF2 (9 Overs)', category: 'cricket', highlight: true },

@@ -227,33 +227,29 @@ function ensurePlayoffsReady(state: TournamentState) {
   const semi2 = state.matches.find(m => m.id === 'match-semi-2');
   const finalMatch = state.matches.find(m => m.id === 'match-final');
 
-  const leagueMatches = state.matches.filter(m => m.stage === 'LEAGUE');
-  const incompleteLeague = leagueMatches.filter(m => m.status !== 'COMPLETED');
+  // Official Semi-Final pairings specified by committee:
+  // Semi-Final 1: Kraftech Titans vs Truflo Strikers
+  // Semi-Final 2: Leo Fanatics vs Amsteel Inferno
+  if (semi1 && (!semi1.status || semi1.status === 'UPCOMING')) {
+    semi1.teamAId = 'team-kraftech-titans';
+    semi1.teamBId = 'team-truflo-strikers';
+    if (!semi1.innings || semi1.innings[0]?.battingTeamId !== 'team-kraftech-titans') {
+      semi1.innings = [
+        createInitialInnings('team-kraftech-titans', 'team-truflo-strikers', state.teams),
+        createInitialInnings('team-truflo-strikers', 'team-kraftech-titans', state.teams),
+      ];
+    }
+  }
 
-  // If league matches are incomplete, playoffs remain locked and teams are TBD
-  if (leagueMatches.length > 0 && incompleteLeague.length > 0) {
-    if (semi1 && (!semi1.status || semi1.status === 'UPCOMING')) {
-      semi1.teamAId = '';
-      semi1.teamBId = '';
-      semi1.lineupSubmitted = false;
-      semi1.teamAPlaying8Ids = undefined;
-      semi1.teamBPlaying8Ids = undefined;
+  if (semi2 && (!semi2.status || semi2.status === 'UPCOMING')) {
+    semi2.teamAId = 'team-leofans-fanatics';
+    semi2.teamBId = 'team-amsteel-inferno';
+    if (!semi2.innings || semi2.innings[0]?.battingTeamId !== 'team-leofans-fanatics') {
+      semi2.innings = [
+        createInitialInnings('team-leofans-fanatics', 'team-amsteel-inferno', state.teams),
+        createInitialInnings('team-amsteel-inferno', 'team-leofans-fanatics', state.teams),
+      ];
     }
-    if (semi2 && (!semi2.status || semi2.status === 'UPCOMING')) {
-      semi2.teamAId = '';
-      semi2.teamBId = '';
-      semi2.lineupSubmitted = false;
-      semi2.teamAPlaying8Ids = undefined;
-      semi2.teamBPlaying8Ids = undefined;
-    }
-    if (finalMatch && (!finalMatch.status || finalMatch.status === 'UPCOMING')) {
-      finalMatch.teamAId = '';
-      finalMatch.teamBId = '';
-      finalMatch.lineupSubmitted = false;
-      finalMatch.teamAPlaying8Ids = undefined;
-      finalMatch.teamBPlaying8Ids = undefined;
-    }
-    return;
   }
 
   const setupPlayoffLineup = (m?: Match) => {
@@ -271,31 +267,8 @@ function ensurePlayoffsReady(state: TournamentState) {
     }
   };
 
-  if (semi1) {
-    if (!semi1.teamAId || !semi1.teamBId) {
-      const standings = calculateLeagueStandings(state.teams, state.matches);
-      semi1.teamAId = standings[0]?.teamId || state.teams[0].id;
-      semi1.teamBId = standings[3]?.teamId || state.teams[3].id;
-      semi1.innings = [
-        createInitialInnings(semi1.teamAId, semi1.teamBId, state.teams),
-        createInitialInnings(semi1.teamBId, semi1.teamAId, state.teams),
-      ];
-    }
-    setupPlayoffLineup(semi1);
-  }
-
-  if (semi2) {
-    if (!semi2.teamAId || !semi2.teamBId) {
-      const standings = calculateLeagueStandings(state.teams, state.matches);
-      semi2.teamAId = standings[1]?.teamId || state.teams[1].id;
-      semi2.teamBId = standings[2]?.teamId || state.teams[2].id;
-      semi2.innings = [
-        createInitialInnings(semi2.teamAId, semi2.teamBId, state.teams),
-        createInitialInnings(semi2.teamBId, semi2.teamAId, state.teams),
-      ];
-    }
-    setupPlayoffLineup(semi2);
-  }
+  setupPlayoffLineup(semi1);
+  setupPlayoffLineup(semi2);
 
   if (finalMatch) {
     if (semi1?.status === 'COMPLETED' && semi2?.status === 'COMPLETED') {
@@ -309,8 +282,8 @@ function ensurePlayoffsReady(state: TournamentState) {
           createInitialInnings(finalMatch.teamBId, finalMatch.teamAId, state.teams),
         ];
       }
+      setupPlayoffLineup(finalMatch);
     }
-    setupPlayoffLineup(finalMatch);
   }
 }
 

@@ -156,7 +156,7 @@ export const EventScheduleViewer: React.FC = () => {
       category: 'MATCH',
       badge: 'League R2',
       location: 'Turf 1 & Turf 2',
-      turf1Match: 'Leo Fanatics vs Amsteel Inferno',
+      turf1Match: 'Truflo Strikers vs Leo Fanatics',
       turf2Match: 'Kraftech Titans vs Party Hunterz',
       description: 'Round 2 preliminary fixtures. 10-minute warning given at 9:50 AM to teams.',
       speechKey: 'round_warning'
@@ -168,7 +168,7 @@ export const EventScheduleViewer: React.FC = () => {
       category: 'MATCH',
       badge: 'League R3',
       location: 'Turf 1 & Turf 2',
-      turf1Match: 'Kraftech Titans vs Truflo Strikers',
+      turf1Match: 'Amsteel Inferno vs Party Hunterz',
       turf2Match: 'Mavericks Royals vs Leo Fanatics',
       description: 'Mid-league clash on both turfs. Standings race heats up.',
       speechKey: 'round_warning'
@@ -200,7 +200,7 @@ export const EventScheduleViewer: React.FC = () => {
       category: 'MATCH',
       badge: 'League R4',
       location: 'Turf 1 & Turf 2',
-      turf1Match: 'Amsteel Inferno vs Party Hunterz',
+      turf1Match: 'Amsteel Inferno vs Kraftech Titans',
       turf2Match: 'Truflo Strikers vs Mavericks Royals',
       description: 'Critical matches determining the Top 4 leaderboard positions for semifinals.',
       speechKey: 'round_warning'
@@ -242,8 +242,8 @@ export const EventScheduleViewer: React.FC = () => {
       category: 'MATCH',
       badge: 'Knockout Stage 🔥',
       location: 'Turf 1 & Turf 2',
-      turf1Match: 'Semi-Final 1: Rank 1 vs Rank 4',
-      turf2Match: 'Semi-Final 2: Rank 2 vs Rank 3',
+      turf1Match: 'Semi-Final 1: Kraftech Titans vs Truflo Strikers',
+      turf2Match: 'Semi-Final 2: Leo Fanatics vs Amsteel Inferno',
       description: 'The final four battle for a place in the Grand Final. Winner advances; loser eliminated.',
       speechKey: 'semis_hype'
     },
