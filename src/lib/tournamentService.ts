@@ -583,7 +583,12 @@ export function recordBall(params: {
     inn.currentOverBalls += 1;
 
     // Strike rotation on odd runs (Disabled in Semi/Final Over 5: Senior faces solo!)
-    if (!isSemiFinalOrFinalOver5 && (calc.rawRuns === 1 || calc.rawRuns === 3)) {
+    // NOTE: On DECLARATION_1D (side net declaration), batsmen do NOT switch ends (no physical run taken)
+    if (
+      !isSemiFinalOrFinalOver5 &&
+      params.outcomeType !== 'DECLARATION_1D' &&
+      (calc.rawRuns === 1 || calc.rawRuns === 3)
+    ) {
       const temp = inn.currentPair.strikerId;
       inn.currentPair.strikerId = inn.currentPair.nonStrikerId;
       inn.currentPair.nonStrikerId = temp;
@@ -1185,9 +1190,26 @@ export function recalculateInningsStats(inn: Innings, match: Match, teams: Team[
     if (idx === inn.balls.length - 1) {
       if (ball.bowlerId) inn.currentBowlerId = ball.bowlerId;
       if (ball.batsmanId && ball.nonStrikerId) {
+        let sId = ball.batsmanId;
+        let nsId = ball.nonStrikerId;
+        const isSemiOrFinal = match.stage === 'SEMI_FINAL' || match.stage === 'FINAL';
+        const isOver5 = isSemiOrFinal && ball.overNumber === 5;
+        if (!isOver5) {
+          const isOddRun = ball.outcomeType !== 'DECLARATION_1D' && (ball.rawRuns === 1 || ball.rawRuns === 3);
+          if (isOddRun) {
+            const t = sId;
+            sId = nsId;
+            nsId = t;
+          }
+          if (ball.isLegalDelivery && inn.currentOverBalls === 0) {
+            const t = sId;
+            sId = nsId;
+            nsId = t;
+          }
+        }
         inn.currentPair = {
-          strikerId: ball.batsmanId,
-          nonStrikerId: ball.nonStrikerId,
+          strikerId: sId,
+          nonStrikerId: nsId,
         };
       }
     }

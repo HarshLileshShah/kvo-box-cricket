@@ -202,7 +202,7 @@ export function calculateBallOutcome(params: CalculateBallRunsParams): Calculate
       isBoundary: false,
       isFour: false,
       isSix: false,
-      commentary: `Side net hit (${batsmanCategory === 'FEMALE' ? '2D Female' : '1D'}${isPowerOver ? ' - Power Over 2x' : ''}): ${runs} run(s).`,
+      commentary: `Side net hit (${batsmanCategory === 'FEMALE' ? '2D Female' : '1D'}${isPowerOver ? ' - Power Over 2x' : ''}): ${runs} run(s). Batsmen do not switch strike.`,
     };
   }
 
