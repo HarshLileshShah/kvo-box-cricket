@@ -480,10 +480,21 @@ export const LiveScoreboard: React.FC<LiveScoreboardProps> = ({
           {match.currentInningsIndex === 1 && match.status !== 'COMPLETED' && (
             <div className="mt-6 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
               <div className="text-slate-300">
-                Need <span className="text-amber-400 font-black text-lg">{runsNeeded}</span> runs from <span className="text-white font-bold">{ballsRemaining}</span> balls
+                {runsNeeded > 0 ? (
+                  <>
+                    Need <span className="text-amber-400 font-black text-lg">{runsNeeded}</span> runs from <span className="text-white font-bold">{ballsRemaining}</span> balls
+                  </>
+                ) : (
+                  <span className="text-emerald-400 font-black text-sm flex flex-wrap items-center gap-1.5">
+                    <span>🎉 Target Chased! Leading by {currentInnings.totalRuns - match.innings[0].totalRuns} run(s)</span>
+                    <span className="text-slate-400 font-normal">({ballsRemaining} balls left — match continues till the last ball)</span>
+                  </span>
+                )}
               </div>
               <div className="flex items-center space-x-4">
-                <span className="text-slate-400">Required Run Rate (RRR): <strong className="text-emerald-400 font-bold">{requiredRunRate}</strong></span>
+                {runsNeeded > 0 && (
+                  <span className="text-slate-400">Required Run Rate (RRR): <strong className="text-emerald-400 font-bold">{requiredRunRate}</strong></span>
+                )}
                 <span className="text-slate-400">Target: <strong className="text-white font-bold">{match.innings[0].totalRuns + 1}</strong></span>
               </div>
             </div>

@@ -635,16 +635,9 @@ export function recordBall(params: {
     if (params.newBowlerId) inn.currentBowlerId = params.newBowlerId;
   }
 
-  if (match.currentInningsIndex === 1 && !inn.isCompleted) {
-    const target = match.innings[0].totalRuns + 1;
-    if (inn.totalRuns >= target) {
-      inn.isCompleted = true;
-      inn.completedAt = nowIso;
-      match.status = 'COMPLETED';
-      match.completedAt = nowIso;
-      match.winnerId = inn.battingTeamId;
-    }
-  }
+  // NOTE: Tournament Rule: Even after the target is chased, the match MUST NOT stop early.
+  // Both innings must be bowled completely to the last ball of the final over (e.g. all 8 overs / 9 overs).
+  // Winner is determined only when all overs are completed.
 
   state.matches[matchIndex] = match;
   saveTournamentState(state);
@@ -1215,7 +1208,8 @@ export function recalculateInningsStats(inn: Innings, match: Match, teams: Team[
     }
   });
 
-  // Check completion
+  // Check completion: Innings and match only complete when all overs are bowled to the last ball!
+  // Even after the target is chased, the match does not stop till the final ball of the final over.
   if (inn.completedOvers >= match.totalOvers) {
     inn.isCompleted = true;
     if (match.currentInningsIndex === 1) {
@@ -1226,18 +1220,12 @@ export function recalculateInningsStats(inn: Innings, match: Match, teams: Team[
       else if (r1 > r2) match.winnerId = match.innings[0].battingTeamId;
       else match.status = 'TIED';
     }
-  } else if (match.currentInningsIndex === 1) {
-    const target = match.innings[0].totalRuns + 1;
-    if (inn.totalRuns >= target) {
-      inn.isCompleted = true;
-      match.status = 'COMPLETED';
-      match.winnerId = inn.battingTeamId;
-    } else {
-      inn.isCompleted = false;
-      if (match.status === 'COMPLETED') match.status = 'LIVE';
-    }
   } else {
     inn.isCompleted = false;
+    if (match.status === 'COMPLETED') {
+      match.status = 'LIVE';
+      match.winnerId = undefined;
+    }
   }
 }
 

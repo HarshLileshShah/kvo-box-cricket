@@ -969,13 +969,21 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
         </div>
 
         {/* 2nd Innings Target Banner if applicable */}
-        {match.currentInningsIndex === 1 && (
+        {match.currentInningsIndex === 1 && !currentInnings.isCompleted && (
           <div className="mt-4 pt-3 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="text-slate-300">
               Target: <span className="text-amber-300 font-bold">{match.innings[0].totalRuns + 1} runs</span> from {match.totalOvers} overs.
             </div>
             <div className="text-slate-300">
-              Need: <span className="text-emerald-400 font-bold">{Math.max(0, match.innings[0].totalRuns + 1 - currentInnings.totalRuns)} runs</span> from {((match.totalOvers - currentInnings.completedOvers) * 6 - currentInnings.currentOverBalls)} balls.
+              {match.innings[0].totalRuns + 1 - currentInnings.totalRuns > 0 ? (
+                <>
+                  Need: <span className="text-emerald-400 font-bold">{match.innings[0].totalRuns + 1 - currentInnings.totalRuns} runs</span> from {((match.totalOvers - currentInnings.completedOvers) * 6 - currentInnings.currentOverBalls)} balls.
+                </>
+              ) : (
+                <span className="text-emerald-400 font-bold">
+                  Target Chased! Leading by {currentInnings.totalRuns - match.innings[0].totalRuns} run(s) — match continues till the last ball ({((match.totalOvers - currentInnings.completedOvers) * 6 - currentInnings.currentOverBalls)} balls left).
+                </span>
+              )}
             </div>
           </div>
         )}
