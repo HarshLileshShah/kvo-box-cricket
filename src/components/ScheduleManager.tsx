@@ -646,11 +646,11 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
                     </td>
                     <td className="p-3.5 border-l border-slate-800">
                       <div className="flex items-center space-x-2">
-                        <img src="/logos/truflo-strikers.png" alt="TS" className="w-6 h-6 object-contain rounded bg-slate-950 p-0.5" />
-                        <span className="font-bold text-white">Truflo Strikers</span>
-                        <span className="text-slate-500 font-black text-xs">VS</span>
                         <img src="/logos/leo-fanatics.png" alt="LF" className="w-6 h-6 object-contain rounded bg-slate-950 p-0.5" />
                         <span className="font-bold text-white">Leo Fanatics</span>
+                        <span className="text-slate-500 font-black text-xs">VS</span>
+                        <img src="/logos/amsteel-inferno.png" alt="AI" className="w-6 h-6 object-contain rounded bg-slate-950 p-0.5" />
+                        <span className="font-bold text-white">Amsteel Inferno</span>
                       </div>
                     </td>
                     <td className="p-3.5 border-l border-slate-800">
@@ -671,11 +671,11 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
                     </td>
                     <td className="p-3.5 border-l border-slate-800">
                       <div className="flex items-center space-x-2">
-                        <img src="/logos/amsteel-inferno.png" alt="AI" className="w-6 h-6 object-contain rounded bg-slate-950 p-0.5" />
-                        <span className="font-bold text-white">Amsteel Inferno</span>
+                        <img src="/logos/kraftech-titans.png" alt="KT" className="w-6 h-6 object-contain rounded bg-slate-950 p-0.5" />
+                        <span className="font-bold text-white">Kraftech Titans</span>
                         <span className="text-slate-500 font-black text-xs">VS</span>
-                        <img src="/logos/party-hunterz.png" alt="PH" className="w-8 h-5 object-contain rounded bg-slate-950 p-0.5" />
-                        <span className="font-bold text-white">Party Hunterz</span>
+                        <img src="/logos/truflo-strikers.png" alt="TS" className="w-6 h-6 object-contain rounded bg-slate-950 p-0.5" />
+                        <span className="font-bold text-white">Truflo Strikers</span>
                       </div>
                     </td>
                     <td className="p-3.5 border-l border-slate-800">
@@ -699,8 +699,8 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
                         <img src="/logos/amsteel-inferno.png" alt="AI" className="w-6 h-6 object-contain rounded bg-slate-950 p-0.5" />
                         <span className="font-bold text-white">Amsteel Inferno</span>
                         <span className="text-slate-500 font-black text-xs">VS</span>
-                        <img src="/logos/kraftech-titans.png" alt="KT" className="w-6 h-6 object-contain rounded bg-slate-950 p-0.5" />
-                        <span className="font-bold text-white">Kraftech Titans</span>
+                        <img src="/logos/party-hunterz.png" alt="PH" className="w-8 h-5 object-contain rounded bg-slate-950 p-0.5" />
+                        <span className="font-bold text-white">Party Hunterz</span>
                       </div>
                     </td>
                     <td className="p-3.5 border-l border-slate-800">
