@@ -5,9 +5,11 @@ export interface CalculateBallRunsParams {
   batsmanCategory: PlayerCategory;
   isPowerOver: boolean;
   extraBatRunsOnNoBall?: number; // runs run between wickets or hit on NB
+  runsCompletedBeforeRunOut?: number; // runs completed before run-out (0, 1, 2, 3)
   isCatchByFemale?: boolean;
   noBallType?: 'NORMAL' | 'LEG_UPLIFT';
   byeRuns?: number; // runs run or conceded on byes (1, 2, 3, 4, etc.)
+  dismissalType?: DismissalType;
 }
 
 export interface CalculatedBallResult {
@@ -37,6 +39,7 @@ export function calculateBallOutcome(params: CalculateBallRunsParams): Calculate
   // - Normal over caught by female player: -4 runs deducted (-2 standard wicket + -2 female catch bonus reduction).
   // - Power over standard dismissal: -5 runs deducted.
   // - Power over caught by female player: -7 runs deducted (-5 power wicket + -2 female catch bonus reduction).
+  // - Run Out: Can occur on 1st, 2nd, or 3rd run. Runs completed before the run-out are credited and added!
   if (outcomeType === 'WICKET') {
     let deduction = -2;
     let comment = 'WICKET! Batters continue. 2 runs deducted (-2).';
@@ -54,10 +57,25 @@ export function calculateBallOutcome(params: CalculateBallRunsParams): Calculate
       comment = 'WICKET! Caught by Female Player! 4 runs deducted (-4: 2 dismissal + 2 female catch reduction).';
     }
 
+    const runsCompleted = params.dismissalType === 'RUN_OUT' ? (params.runsCompletedBeforeRunOut || 0) : 0;
+    let batRuns = runsCompleted;
+    if (batsmanCategory === 'FEMALE' && batRuns > 0) {
+      batRuns = batRuns * 2;
+    }
+    if (isPowerOver && batRuns > 0) {
+      batRuns = batRuns * 2;
+    }
+
+    const netRuns = batRuns + deduction;
+    if (params.dismissalType === 'RUN_OUT') {
+      const runsText = runsCompleted > 0 ? `${runsCompleted} run(s) completed, ` : '';
+      comment = `WICKET (Run Out)! ${runsText}${Math.abs(deduction)} runs deducted. Net: ${netRuns >= 0 ? `+${netRuns}` : netRuns} runs. Batters continue.`;
+    }
+
     return {
-      effectiveTeamRuns: deduction,
-      batsmanRuns: 0,
-      rawRuns: 0,
+      effectiveTeamRuns: netRuns,
+      batsmanRuns: batRuns,
+      rawRuns: runsCompleted,
       isLegalDelivery: true,
       isWicket: true,
       isBoundary: false,
@@ -88,6 +106,7 @@ export function calculateBallOutcome(params: CalculateBallRunsParams): Calculate
   // 1 run penalty + free hit (unless leg uplift).
   // Official rule: If no ball is due to leg uplift, NO free hit is awarded.
   // Runs scored off the bat on a no-ball are doubled during power over.
+  // A RUN OUT can happen on a no-ball along with runs taken!
   if (outcomeType === 'NO_BALL') {
     let batRuns = extraBatRunsOnNoBall;
     if (batsmanCategory === 'FEMALE') {
@@ -96,22 +115,40 @@ export function calculateBallOutcome(params: CalculateBallRunsParams): Calculate
     if (isPowerOver && batRuns > 0) {
       batRuns = batRuns * 2;
     }
-    const totalRuns = 1 + batRuns;
+
     const isLegUplift = params.noBallType === 'LEG_UPLIFT';
+    const isRunOut = params.dismissalType === 'RUN_OUT';
+
+    let deduction = 0;
+    if (isRunOut) {
+      if (isPowerOver) {
+        deduction = isCatchByFemale ? -7 : -5;
+      } else {
+        deduction = isCatchByFemale ? -4 : -2;
+      }
+    }
+
+    const totalRuns = 1 + batRuns + deduction;
+
+    let commentary = isLegUplift
+      ? `No Ball (Leg Uplift): 1 penalty run ${batRuns > 0 ? `+ ${batRuns} run(s) taken ` : ''}(NO Free Hit per official rulebook).`
+      : `No Ball: 1 penalty run ${batRuns > 0 ? `+ ${batRuns} run(s) taken ` : ''}+ Free Hit on next ball!`;
+
+    if (isRunOut) {
+      commentary += ` OUT! WICKET (Run Out)! ${Math.abs(deduction)} runs deducted. Batters continue.`;
+    }
 
     return {
       effectiveTeamRuns: totalRuns,
       batsmanRuns: batRuns,
-      rawRuns: totalRuns,
+      rawRuns: extraBatRunsOnNoBall,
       isLegalDelivery: false,
-      isWicket: false,
+      isWicket: isRunOut,
       isBoundary: false,
-      isFour: false,
-      isSix: false,
+      isFour: extraBatRunsOnNoBall === 4,
+      isSix: extraBatRunsOnNoBall === 6,
       isFreeHitNext: !isLegUplift,
-      commentary: isLegUplift
-        ? `No Ball (Leg Uplift): 1 penalty run ${batRuns > 0 ? `+ ${batRuns} bat runs ` : ''}(NO Free Hit per official rulebook).`
-        : `No Ball: 1 penalty run ${batRuns > 0 ? `+ ${batRuns} bat runs ` : ''}+ Free Hit on next ball!`,
+      commentary,
     };
   }
 

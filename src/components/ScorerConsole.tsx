@@ -72,11 +72,18 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
   const [fielderId, setFielderId] = useState('');
   const [assistedFielderId, setAssistedFielderId] = useState('');
   const [runOutType, setRunOutType] = useState<'DIRECT' | 'ASSISTED'>('DIRECT');
+  const [runsCompletedBeforeRunOut, setRunsCompletedBeforeRunOut] = useState(0);
 
-  // No-Ball Modal State (Leg Uplift vs Normal)
+  // No-Ball Modal State (Leg Uplift vs Normal + Run Out along with runs taken)
   const [showNoBallModal, setShowNoBallModal] = useState(false);
   const [noBallType, setNoBallType] = useState<'NORMAL' | 'LEG_UPLIFT'>('NORMAL');
   const [noBallExtraBatRuns, setNoBallExtraBatRuns] = useState(0);
+  const [noBallIsRunOut, setNoBallIsRunOut] = useState(false);
+  const [noBallDismissedWho, setNoBallDismissedWho] = useState<'STRIKER' | 'NON_STRIKER'>('STRIKER');
+  const [noBallRunOutType, setNoBallRunOutType] = useState<'DIRECT' | 'ASSISTED'>('DIRECT');
+  const [noBallFielderId, setNoBallFielderId] = useState('');
+  const [noBallAssistedFielderId, setNoBallAssistedFielderId] = useState('');
+  const [noBallIsCatchByFemale, setNoBallIsCatchByFemale] = useState(false);
 
   // Over History & Ball Editor State
   const [showOverHistoryModal, setShowOverHistoryModal] = useState(false);
@@ -394,6 +401,11 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
     }
 
     if (outcomeType === 'WICKET') {
+      setRunsCompletedBeforeRunOut(0);
+      setIsCatchByFemale(false);
+      setFielderId('');
+      setAssistedFielderId('');
+      setRunOutType('DIRECT');
       setShowWicketModal(true);
       return;
     }
@@ -401,6 +413,12 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
     if (outcomeType === 'NO_BALL') {
       setNoBallType('NORMAL');
       setNoBallExtraBatRuns(0);
+      setNoBallIsRunOut(false);
+      setNoBallDismissedWho('STRIKER');
+      setNoBallFielderId('');
+      setNoBallAssistedFielderId('');
+      setNoBallIsCatchByFemale(false);
+      setNoBallRunOutType('DIRECT');
       setShowNoBallModal(true);
       return;
     }
@@ -522,10 +540,22 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
         outcomeType: 'NO_BALL',
         noBallType,
         extraBatRunsOnNoBall: noBallExtraBatRuns,
+        dismissalType: noBallIsRunOut ? 'RUN_OUT' : undefined,
+        dismissedPlayerId: noBallIsRunOut ? (noBallDismissedWho === 'STRIKER' ? striker?.id : nonStriker?.id) : undefined,
+        isCatchByFemale: noBallIsRunOut ? noBallIsCatchByFemale : false,
+        fielderId: noBallIsRunOut ? (noBallFielderId || undefined) : undefined,
+        assistedFielderId: (noBallIsRunOut && noBallRunOutType === 'ASSISTED') ? (noBallAssistedFielderId || undefined) : undefined,
+        runOutType: noBallIsRunOut ? noBallRunOutType : undefined,
       });
       setShowNoBallModal(false);
       setNoBallType('NORMAL');
       setNoBallExtraBatRuns(0);
+      setNoBallIsRunOut(false);
+      setNoBallDismissedWho('STRIKER');
+      setNoBallFielderId('');
+      setNoBallAssistedFielderId('');
+      setNoBallIsCatchByFemale(false);
+      setNoBallRunOutType('DIRECT');
     } catch (err: any) {
       alert(`Error recording no-ball: ${err.message}`);
     } finally {
@@ -643,12 +673,14 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
         fielderId: (wicketType === 'CAUGHT' || wicketType === 'RUN_OUT' || wicketType === 'STUMPED') ? fielderId : undefined,
         assistedFielderId: (wicketType === 'RUN_OUT' && runOutType === 'ASSISTED') ? assistedFielderId : undefined,
         runOutType: wicketType === 'RUN_OUT' ? runOutType : undefined,
+        runsCompletedBeforeRunOut: wicketType === 'RUN_OUT' ? runsCompletedBeforeRunOut : undefined,
       });
       setShowWicketModal(false);
       setIsCatchByFemale(false);
       setFielderId('');
       setAssistedFielderId('');
       setRunOutType('DIRECT');
+      setRunsCompletedBeforeRunOut(0);
     } catch (err: any) {
       alert(`Error recording wicket: ${err.message}`);
     } finally {
@@ -758,6 +790,41 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
         return <span className="bg-slate-700/60 text-slate-300 text-[10px] px-1.5 py-0.5 rounded font-medium">Regular</span>;
     }
   };
+
+  // Calculation of No-Ball net score preview
+  const noBallBatRunsCalculated = (() => {
+    let r = noBallExtraBatRuns;
+    if (striker?.category === 'FEMALE' && r > 0) r *= 2;
+    if (isPowerOver && r > 0) r *= 2;
+    return r;
+  })();
+
+  const noBallWicketDeduction = (() => {
+    if (!noBallIsRunOut) return 0;
+    if (isPowerOver) {
+      return noBallIsCatchByFemale ? -7 : -5;
+    }
+    return noBallIsCatchByFemale ? -4 : -2;
+  })();
+
+  const noBallNetPreview = 1 + noBallBatRunsCalculated + noBallWicketDeduction;
+
+  const wicketBatRunsCalculated = (() => {
+    if (wicketType !== 'RUN_OUT') return 0;
+    let r = runsCompletedBeforeRunOut;
+    if (striker?.category === 'FEMALE' && r > 0) r *= 2;
+    if (isPowerOver && r > 0) r *= 2;
+    return r;
+  })();
+
+  const wicketDeductionCalculated = (() => {
+    if (isPowerOver) {
+      return isCatchByFemale ? -7 : -5;
+    }
+    return isCatchByFemale ? -4 : -2;
+  })();
+
+  const wicketNetPreview = wicketBatRunsCalculated + wicketDeductionCalculated;
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
@@ -1650,19 +1717,47 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
               </div>
             )}
 
-            {/* Run Out Fielders attribution */}
+            {/* Run Out Details: Runs Completed & Fielders attribution */}
             {wicketType === 'RUN_OUT' && (
               <div className="space-y-3 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                {/* Runs completed before run out */}
                 <div>
                   <label className="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-1.5">
-                    Run Out Type
+                    Runs Completed Before Run Out
+                  </label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[0, 1, 2, 3].map(runs => (
+                      <button
+                        key={runs}
+                        type="button"
+                        onClick={() => setRunsCompletedBeforeRunOut(runs)}
+                        className={`py-2 px-1 rounded-lg border text-xs font-bold text-center transition ${runsCompletedBeforeRunOut === runs
+                          ? 'bg-amber-500 border-amber-400 text-slate-950 font-black'
+                          : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+                          }`}
+                      >
+                        <div>{runs === 0 ? '0 Runs' : `+${runs} Run${runs > 1 ? 's' : ''}`}</div>
+                        <div className="text-[9px] opacity-75 font-normal">
+                          {runs === 0 ? '1st run' : runs === 1 ? '2nd run' : runs === 2 ? '3rd run' : '4th run'}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-1">
+                    Select <strong>+1 Run</strong> if run out attempting 2nd run; select <strong>+2 Runs</strong> if attempting 3rd run.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-1.5">
+                    Run Out Execution
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setRunOutType('DIRECT')}
                       className={`p-2 rounded-lg border text-xs font-bold text-center transition ${runOutType === 'DIRECT'
-                        ? 'bg-amber-500/20 border-amber-500 text-amber-300'
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-300 font-black'
                         : 'bg-slate-800 border-slate-700 text-slate-400'
                         }`}
                     >
@@ -1672,7 +1767,7 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
                       type="button"
                       onClick={() => setRunOutType('ASSISTED')}
                       className={`p-2 rounded-lg border text-xs font-bold text-center transition ${runOutType === 'ASSISTED'
-                        ? 'bg-amber-500/20 border-amber-500 text-amber-300'
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-300 font-black'
                         : 'bg-slate-800 border-slate-700 text-slate-400'
                         }`}
                     >
@@ -1683,11 +1778,18 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1">
-                    {runOutType === 'DIRECT' ? 'Fielder (Direct Hit +8 pts)' : 'Primary Fielder (Thrower +4 pts)'}
+                    {runOutType === 'DIRECT' ? 'Thrower / Direct Fielder (+8 pts)' : 'Primary Fielder (Thrower +4 pts)'}
                   </label>
                   <select
                     value={fielderId}
-                    onChange={(e) => setFielderId(e.target.value)}
+                    onChange={(e) => {
+                      const fId = e.target.value;
+                      setFielderId(fId);
+                      const chosen = bowlingTeam?.players.find(p => p.id === fId);
+                      if (chosen?.category === 'FEMALE') {
+                        setIsCatchByFemale(true);
+                      }
+                    }}
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-500"
                   >
                     <option value="">-- Select Fielder --</option>
@@ -1706,11 +1808,18 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
                     </label>
                     <select
                       value={assistedFielderId}
-                      onChange={(e) => setAssistedFielderId(e.target.value)}
+                      onChange={(e) => {
+                        const fId = e.target.value;
+                        setAssistedFielderId(fId);
+                        const chosen = bowlingTeam?.players.find(p => p.id === fId);
+                        if (chosen?.category === 'FEMALE') {
+                          setIsCatchByFemale(true);
+                        }
+                      }}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-500"
                     >
                       <option value="">-- Select Secondary Fielder --</option>
-                      {bowlingTeam?.players.map(p => (
+                      {bowlingTeam?.players.filter(p => p.id !== fielderId).map(p => (
                         <option key={p.id} value={p.id}>
                           {p.name} ({p.category})
                         </option>
@@ -1718,6 +1827,33 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
                     </select>
                   </div>
                 )}
+
+                {/* Female involvement */}
+                <label className="flex items-start space-x-3 bg-pink-950/30 border border-pink-500/30 p-2.5 rounded-lg cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isCatchByFemale}
+                    onChange={(e) => setIsCatchByFemale(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-700 text-pink-600 focus:ring-pink-500"
+                  />
+                  <div className="text-xs">
+                    <span className="font-bold text-pink-300 block">Run-out executed / assisted by Female Player?</span>
+                    <span className="text-slate-400 text-[11px]">
+                      {isPowerOver
+                        ? 'Rule: -7 runs deducted in Power Over (-5 standard + -2 female bonus)!'
+                        : 'Rule: -4 runs deducted (-2 dismissal + -2 female reduction)!'}
+                    </span>
+                  </div>
+                </label>
+
+                {/* Live Net Score Preview for Run Out */}
+                <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
+                  <span className="text-slate-400 font-medium">Net Delivery Score:</span>
+                  <span className={`font-mono font-black text-sm ${wicketNetPreview >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    {wicketNetPreview >= 0 ? `+${wicketNetPreview}` : wicketNetPreview} Runs
+                    <span className="text-rose-400 ml-1.5 text-xs font-bold">(1 Wicket)</span>
+                  </span>
+                </div>
               </div>
             )}
 
@@ -1939,19 +2075,19 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
               </button>
             </div>
 
-            {/* Extra Bat Runs on No-Ball */}
+            {/* Runs Taken or Scored on No-Ball */}
             <div className="pt-2">
               <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
-                Extra Runs Hit Off Bat (if any)
+                Runs Taken / Hit Off Bat (if any)
               </label>
-              <div className="grid grid-cols-5 gap-2">
-                {[0, 1, 2, 4, 6].map(runs => (
+              <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+                {[0, 1, 2, 3, 4, 6].map(runs => (
                   <button
                     key={runs}
                     type="button"
                     onClick={() => setNoBallExtraBatRuns(runs)}
                     className={`py-2 rounded-lg text-xs font-bold border transition ${noBallExtraBatRuns === runs
-                      ? 'bg-amber-500 border-amber-400 text-slate-950'
+                      ? 'bg-amber-500 border-amber-400 text-slate-950 font-black'
                       : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
                       }`}
                   >
@@ -1959,6 +2095,164 @@ export const ScorerConsole: React.FC<ScorerConsoleProps> = ({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Run-Out Option on No-Ball */}
+            <div className="pt-2 border-t border-slate-800 space-y-3">
+              <label className="flex items-center space-x-2.5 p-2.5 bg-rose-950/30 border border-rose-500/40 rounded-xl cursor-pointer hover:bg-rose-950/50 transition">
+                <input
+                  type="checkbox"
+                  checked={noBallIsRunOut}
+                  onChange={(e) => setNoBallIsRunOut(e.target.checked)}
+                  className="w-4 h-4 rounded border-rose-500 text-rose-600 focus:ring-rose-500"
+                />
+                <div>
+                  <span className="text-xs font-black text-rose-300 block">
+                    ⚡ Wicket: Run Out Occurred on this No-Ball
+                  </span>
+                  <span className="text-[10px] text-slate-400 block leading-tight">
+                    Record Run-Out dismissal along with runs taken (-2 runs / -4 if female fielder)
+                  </span>
+                </div>
+              </label>
+
+              {noBallIsRunOut && (
+                <div className="space-y-3 bg-slate-950/90 border border-rose-900/60 p-3.5 rounded-xl">
+                  {/* Who was dismissed */}
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                      Batsman Run Out
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setNoBallDismissedWho('STRIKER')}
+                        className={`p-2 rounded-lg text-xs font-bold border transition ${noBallDismissedWho === 'STRIKER'
+                          ? 'bg-rose-600 border-rose-500 text-white font-black'
+                          : 'bg-slate-800 border-slate-700 text-slate-300'
+                          }`}
+                      >
+                        Striker ({striker?.name || 'Striker'})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNoBallDismissedWho('NON_STRIKER')}
+                        className={`p-2 rounded-lg text-xs font-bold border transition ${noBallDismissedWho === 'NON_STRIKER'
+                          ? 'bg-rose-600 border-rose-500 text-white font-black'
+                          : 'bg-slate-800 border-slate-700 text-slate-300'
+                          }`}
+                      >
+                        Non-Striker ({nonStriker?.name || 'Non-Striker'})
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Run out type: Direct vs Assisted */}
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                      Run Out Type
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setNoBallRunOutType('DIRECT')}
+                        className={`p-2 rounded-lg text-xs font-bold border transition ${noBallRunOutType === 'DIRECT'
+                          ? 'bg-amber-500/20 border-amber-500 text-amber-300 font-bold'
+                          : 'bg-slate-800 border-slate-700 text-slate-400'
+                          }`}
+                      >
+                        Direct Hit (+8 fielding pts)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNoBallRunOutType('ASSISTED')}
+                        className={`p-2 rounded-lg text-xs font-bold border transition ${noBallRunOutType === 'ASSISTED'
+                          ? 'bg-amber-500/20 border-amber-500 text-amber-300 font-bold'
+                          : 'bg-slate-800 border-slate-700 text-slate-400'
+                          }`}
+                      >
+                        Assisted (+4 pts each)
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Primary Fielder dropdown */}
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                      {noBallRunOutType === 'DIRECT' ? 'Thrower / Direct Fielder' : 'Primary Fielder (Thrower)'}
+                    </label>
+                    <select
+                      value={noBallFielderId}
+                      onChange={(e) => {
+                        const fId = e.target.value;
+                        setNoBallFielderId(fId);
+                        const chosen = bowlingTeam?.players.find(p => p.id === fId);
+                        if (chosen?.category === 'FEMALE') {
+                          setNoBallIsCatchByFemale(true);
+                        }
+                      }}
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white font-semibold focus:outline-none"
+                    >
+                      <option value="">-- Select Fielder --</option>
+                      {bowlingTeam?.players.map(p => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({p.category})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Assisted Fielder dropdown */}
+                  {noBallRunOutType === 'ASSISTED' && (
+                    <div>
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                        Secondary Fielder (Keeper / Breaker)
+                      </label>
+                      <select
+                        value={noBallAssistedFielderId}
+                        onChange={(e) => {
+                          const fId = e.target.value;
+                          setNoBallAssistedFielderId(fId);
+                          const chosen = bowlingTeam?.players.find(p => p.id === fId);
+                          if (chosen?.category === 'FEMALE') {
+                            setNoBallIsCatchByFemale(true);
+                          }
+                        }}
+                        className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white font-semibold focus:outline-none"
+                      >
+                        <option value="">-- Select Secondary Fielder --</option>
+                        {bowlingTeam?.players.filter(p => p.id !== noBallFielderId).map(p => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.category})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {/* Female involvement */}
+                  <label className="flex items-center space-x-2 text-xs text-pink-300 cursor-pointer pt-1">
+                    <input
+                      type="checkbox"
+                      checked={noBallIsCatchByFemale}
+                      onChange={(e) => setNoBallIsCatchByFemale(e.target.checked)}
+                      className="w-4 h-4 rounded border-pink-500 text-pink-600 focus:ring-pink-500"
+                    />
+                    <span className="font-bold">
+                      Run-out executed / assisted by Female (-4 runs penalty)
+                    </span>
+                  </label>
+                </div>
+              )}
+            </div>
+
+            {/* Live Net Score Preview Banner */}
+            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
+              <span className="text-slate-400 font-medium">Net Ball Score:</span>
+              <span className={`font-mono font-black text-sm ${noBallNetPreview >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {noBallNetPreview >= 0 ? `+${noBallNetPreview}` : noBallNetPreview} Runs
+                {noBallIsRunOut && <span className="text-rose-400 ml-1.5 text-xs font-bold">(1 Wicket)</span>}
+              </span>
             </div>
 
             <div className="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">

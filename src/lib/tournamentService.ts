@@ -350,6 +350,7 @@ export function recordBall(params: {
   assistedFielderId?: string;
   runOutType?: 'DIRECT' | 'ASSISTED';
   extraBatRunsOnNoBall?: number;
+  runsCompletedBeforeRunOut?: number;
   noBallType?: 'NORMAL' | 'LEG_UPLIFT';
   byeRuns?: number;
   newStrikerId?: string;
@@ -440,9 +441,11 @@ export function recordBall(params: {
     batsmanCategory: strikerCategory,
     isPowerOver,
     extraBatRunsOnNoBall: params.extraBatRunsOnNoBall,
+    runsCompletedBeforeRunOut: params.runsCompletedBeforeRunOut,
     isCatchByFemale: params.isCatchByFemale,
     noBallType: params.noBallType,
     byeRuns: params.byeRuns,
+    dismissalType: params.dismissalType,
   });
 
   const ballNumber = calc.isLegalDelivery ? inn.currentOverBalls + 1 : inn.currentOverBalls;
@@ -453,13 +456,14 @@ export function recordBall(params: {
   let customCommentary = calc.commentary;
   if (calc.isWicket) {
     const dType = params.dismissalType || 'CAUGHT';
+    const nbPrefix = params.outcomeType === 'NO_BALL' ? `No-Ball (+1${params.extraBatRunsOnNoBall ? ` + ${params.extraBatRunsOnNoBall} runs taken` : ''}): ` : '';
     if (dType === 'CAUGHT') {
       customCommentary = `OUT! Caught by ${fielder?.name || 'fielder'}${params.isCatchByFemale ? ' (Female Catch: 2x reduction!)' : ''}`;
     } else if (dType === 'RUN_OUT') {
       if (params.runOutType === 'ASSISTED' && fielder && assistedFielder) {
-        customCommentary = `OUT! Assisted Run Out by ${fielder.name} & ${assistedFielder.name}!`;
+        customCommentary = `${nbPrefix}OUT! Assisted Run Out by ${fielder.name} & ${assistedFielder.name}! (${calc.effectiveTeamRuns >= 0 ? `+${calc.effectiveTeamRuns}` : calc.effectiveTeamRuns} runs net)`;
       } else {
-        customCommentary = `OUT! Direct Hit Run Out by ${fielder?.name || 'fielder'}!`;
+        customCommentary = `${nbPrefix}OUT! Direct Hit Run Out by ${fielder?.name || 'fielder'}! (${calc.effectiveTeamRuns >= 0 ? `+${calc.effectiveTeamRuns}` : calc.effectiveTeamRuns} runs net)`;
       }
     } else if (dType === 'STUMPED') {
       customCommentary = `OUT! Stumped by ${fielder?.name || 'wicketkeeper'}!`;
@@ -565,6 +569,13 @@ export function recordBall(params: {
     }
     if (params.outcomeType === 'WIDE') bowlStats.wides += 1;
     if (params.outcomeType === 'NO_BALL') bowlStats.noBalls += 1;
+  }
+
+  // Strike rotation on odd runs taken for illegal deliveries (e.g. No-Ball with 1 or 3 runs taken)
+  if (!calc.isLegalDelivery && !isSemiFinalOrFinalOver5 && (calc.rawRuns === 1 || calc.rawRuns === 3)) {
+    const temp = inn.currentPair.strikerId;
+    inn.currentPair.strikerId = inn.currentPair.nonStrikerId;
+    inn.currentPair.nonStrikerId = temp;
   }
 
   // Over Progression
@@ -1132,10 +1143,21 @@ export function recalculateInningsStats(inn: Innings, match: Match, teams: Team[
       } else if (ball.outcomeType === 'DECLARATION_1D') {
         r = ball.batsmanCategory === 'FEMALE' ? 2 : 1;
       } else if (ball.outcomeType === 'NO_BALL') {
-        r = Math.max(0, ball.effectiveRuns - 1);
-      }
-      if (ball.isPowerOver && r > 0 && ball.outcomeType !== 'NO_BALL') {
-        r *= 2;
+        r = Math.max(0, ball.rawRuns ?? 0);
+        if (ball.batsmanCategory === 'FEMALE' && r > 0) {
+          r *= 2;
+        }
+        if (ball.isPowerOver && r > 0) {
+          r *= 2;
+        }
+      } else if (ball.outcomeType === 'WICKET' && ball.dismissal?.type === 'RUN_OUT') {
+        r = Math.max(0, ball.rawRuns ?? 0);
+        if (ball.batsmanCategory === 'FEMALE' && r > 0) {
+          r *= 2;
+        }
+        if (ball.isPowerOver && r > 0) {
+          r *= 2;
+        }
       }
       bs.runs += r;
       if (ball.outcomeType === 'FOUR') bs.fours += 1;
@@ -1232,6 +1254,7 @@ export function updateBall(params: {
   commentary?: string;
   noBallType?: 'NORMAL' | 'LEG_UPLIFT';
   dismissalType?: DismissalType;
+  dismissedPlayerId?: string;
   isCatchByFemale?: boolean;
   fielderId?: string;
   assistedFielderId?: string;
@@ -1305,7 +1328,7 @@ export function updateBall(params: {
     targetBall.isFreeHit = params.noBallType !== 'LEG_UPLIFT';
   }
 
-  if (params.outcomeType === 'WICKET') {
+  if (params.outcomeType === 'WICKET' || (params.outcomeType === 'NO_BALL' && params.dismissalType === 'RUN_OUT')) {
     const defaultDeduction = targetBall.isPowerOver
       ? (params.isCatchByFemale ? -7 : -5)
       : (params.isCatchByFemale ? -4 : -2);
@@ -1316,7 +1339,7 @@ export function updateBall(params: {
 
     targetBall.dismissal = {
       type: params.dismissalType || targetBall.dismissal?.type || 'CAUGHT',
-      dismissedPlayerId: targetBall.batsmanId,
+      dismissedPlayerId: params.dismissedPlayerId || targetBall.batsmanId,
       caughtByFemale: params.isCatchByFemale !== undefined ? params.isCatchByFemale : targetBall.dismissal?.caughtByFemale,
       fielderId: params.fielderId !== undefined ? params.fielderId : targetBall.dismissal?.fielderId,
       fielderName: fielder ? fielder.name : (params.fielderId === '' ? undefined : targetBall.dismissal?.fielderName),
@@ -1327,10 +1350,10 @@ export function updateBall(params: {
     };
   } else if (params.effectiveRuns !== undefined) {
     targetBall.effectiveRuns = params.effectiveRuns;
-    if (params.outcomeType) {
+    if (params.outcomeType && params.outcomeType !== 'NO_BALL') {
       targetBall.dismissal = undefined;
     }
-  } else if (params.outcomeType) {
+  } else if (params.outcomeType && params.outcomeType !== 'NO_BALL') {
     targetBall.dismissal = undefined;
   }
 
