@@ -271,17 +271,41 @@ function ensurePlayoffsReady(state: TournamentState) {
   setupPlayoffLineup(semi2);
 
   if (finalMatch) {
-    if (semi1?.status === 'COMPLETED' && semi2?.status === 'COMPLETED') {
-      const semi1Winner = semi1.winnerId || (semi1.innings[0].totalRuns > semi1.innings[1].totalRuns ? semi1.teamAId : semi1.teamBId);
-      const semi2Winner = semi2.winnerId || (semi2.innings[0].totalRuns > semi2.innings[1].totalRuns ? semi2.teamAId : semi2.teamBId);
+    const isFinalUntouched =
+      (!finalMatch.status || finalMatch.status === 'UPCOMING') &&
+      !finalMatch.tossWinnerId &&
+      (!finalMatch.innings ||
+        ((finalMatch.innings[0]?.balls?.length || 0) === 0 &&
+          (finalMatch.innings[1]?.balls?.length || 0) === 0));
+
+    if (isFinalUntouched && semi1?.status === 'COMPLETED' && semi2?.status === 'COMPLETED') {
+      const getSemiWinner = (semi: Match) => {
+        if (semi.winnerId) return semi.winnerId;
+        const inn0 = semi.innings?.[0];
+        const inn1 = semi.innings?.[1];
+        if (!inn0 || !inn1) return semi.teamAId;
+        return inn0.totalRuns >= inn1.totalRuns ? inn0.battingTeamId : inn1.battingTeamId;
+      };
+
+      const semi1Winner = getSemiWinner(semi1);
+      const semi2Winner = getSemiWinner(semi2);
       if (semi1Winner && semi2Winner) {
+        const teamsChanged =
+          finalMatch.teamAId !== semi1Winner ||
+          finalMatch.teamBId !== semi2Winner ||
+          !finalMatch.innings ||
+          finalMatch.innings.length < 2;
         finalMatch.teamAId = semi1Winner;
         finalMatch.teamBId = semi2Winner;
-        finalMatch.innings = [
-          createInitialInnings(finalMatch.teamAId, finalMatch.teamBId, state.teams),
-          createInitialInnings(finalMatch.teamBId, finalMatch.teamAId, state.teams),
-        ];
+        if (teamsChanged) {
+          finalMatch.innings = [
+            createInitialInnings(finalMatch.teamAId, finalMatch.teamBId, state.teams),
+            createInitialInnings(finalMatch.teamBId, finalMatch.teamAId, state.teams),
+          ];
+        }
       }
+      setupPlayoffLineup(finalMatch);
+    } else if (finalMatch.teamAId && finalMatch.teamBId) {
       setupPlayoffLineup(finalMatch);
     }
   }
